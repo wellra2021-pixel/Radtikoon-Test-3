@@ -147,19 +147,19 @@
         // count: จำนวนชิ้นที่ซื้อมา
         // ==========================================
         const PRIZE_LIST = [
-            { file: 'พัดลมขาว',       name: 'พัดลมขาว',       count: 15 },
-            { file: 'หม้อหุงข้าว',     name: 'หม้อหุงข้าว',     count: 15 },
-            { file: 'กระติกน้ำ',       name: 'กระติกน้ำ',       count: 10 },
-            { file: 'กระติกน้ำร้อน',   name: 'กระติกน้ำร้อน',   count: 10 },
-            { file: 'แก้วน้ำสีขาว',   name: 'แก้วน้ำสีขาว',   count: 10 },
-            { file: 'แก้วน้ำสีส้ม',    name: 'แก้วน้ำสีส้ม',    count: 10 },
-            { file: 'แก้วน้ำสีเหลือง', name: 'แก้วน้ำสีเหลือง', count: 10 },
-            { file: 'เตารีด',          name: 'เตารีด',          count: 8  },
-            { file: 'พัดลมวีดเตอร์',   name: 'พัดลมวีดเตอร์',   count: 7  },
-            { file: 'หม้อชาบูสีชมพู',  name: 'หม้อชาบูสีชมพู',  count: 6  },
-            { file: 'หม้อสแตนเลส',     name: 'หม้อสแตนเลส',     count: 6  },
-            { file: 'หม้อสีแดง',       name: 'หม้อสีแดง',       count: 3  },
-            { file: 'หม้อสุกี้สีเขียว', name: 'หม้อสุกี้สีเขียว', count: 3  }
+            { file: 'p1',  name: 'พัดลมขาว',       count: 15 },
+            { file: 'p2',  name: 'หม้อหุงข้าว',     count: 15 },
+            { file: 'p3',  name: 'กระติกน้ำ',       count: 10 },
+            { file: 'p4',  name: 'กระติกน้ำร้อน',   count: 10 },
+            { file: 'p5',  name: 'แก้วน้ำสีขาว',   count: 10 },
+            { file: 'p6',  name: 'แก้วน้ำสีส้ม',    count: 10 },
+            { file: 'p7',  name: 'แก้วน้ำสีเหลือง', count: 10 },
+            { file: 'p8',  name: 'เตารีด',          count: 8  },
+            { file: 'p9',  name: 'พัดลมวีดเตอร์',   count: 7  },
+            { file: 'p10', name: 'หม้อชาบูสีชมพู',  count: 6  },
+            { file: 'p11', name: 'หม้อสแตนเลส',     count: 6  },
+            { file: 'p12', name: 'หม้อสีแดง',       count: 3  },
+            { file: 'p13', name: 'หม้อสุกี้สีเขียว', count: 3  }
         ];
 
         let frontOrder = [];
@@ -307,7 +307,7 @@
                 label.innerText = prize.name;
                 cardBack.appendChild(label);
 
-                loadImageWithFallback('', prize.file, cardBack, prize.name, label);
+               loadImageWithFallback('', prize.file, cardBack, prize.name, label);
 
                 cardInner.appendChild(cardFront);
                 cardInner.appendChild(cardBack);
