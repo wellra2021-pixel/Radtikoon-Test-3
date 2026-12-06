@@ -97,12 +97,15 @@
         .card-front {
             background-color: #e8f0fe;
             border: 2px solid #ccc;
-            font-size: 14px;
-            color: #555;
+            font-size: 15px;
+            color: #1a73e8;
             font-weight: bold;
         }
 
         .card-front img {
+            position: absolute;
+            top: 0;
+            left: 0;
             width: 100%;
             height: 100%;
             object-fit: cover;
@@ -178,6 +181,7 @@
         }
 
         .modal-preview {
+            position: relative;
             width: 220px;
             height: 220px;
             margin: 0 auto 20px;
@@ -188,9 +192,15 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #1a73e8;
         }
 
         .modal-preview img {
+            position: absolute;
+            top: 0;
+            left: 0;
             width: 100%;
             height: 100%;
             object-fit: cover;
@@ -373,19 +383,19 @@
 
         function loadImageWithFallback(folderPath, fileName, container, fallbackText, insertBeforeEl = null) {
             const img = document.createElement('img');
+            img.loading = 'lazy';
             img.src = `${folderPath}${fileName}.jpg`;
             img.alt = fallbackText;
 
             let attempts = 0;
-            const extensions = ['.JPG', '.jpeg', '.png', '.PNG'];
+            const extensions = ['.JPG', '.png', '.PNG'];
 
             img.onerror = function() {
                 if (attempts < extensions.length) {
                     this.src = `${folderPath}${fileName}${extensions[attempts]}`;
                     attempts++;
                 } else {
-                    this.style.display = 'none';
-                    if (!insertBeforeEl) container.innerText = fallbackText;
+                    this.remove();
                 }
             };
 
@@ -396,10 +406,18 @@
             }
         }
 
+        // โหลดรูปด้านหลังเฉพาะตอนพลิกป้าย
+        function loadBackPrizeImage(cardBack, prize) {
+            if (cardBack.dataset.loaded === 'true') return;
+            cardBack.dataset.loaded = 'true';
+            const label = cardBack.querySelector('.prize-label');
+            loadImageWithFallback('', prize.file, cardBack, prize.name, label);
+        }
+
         function openConfirmModal(cardElement, cardIndex, frontNum) {
             pendingSelection = { cardElement, cardIndex };
             const previewContainer = document.getElementById('modalPreview');
-            previewContainer.innerHTML = '';
+            previewContainer.innerText = `รูปที่ ${frontNum}`;
             loadImageWithFallback('', frontNum, previewContainer, `รูปที่ ${frontNum}`);
             
             document.getElementById('confirmModal').classList.add('active');
@@ -413,6 +431,10 @@
         document.getElementById('confirmSelectBtn').onclick = function() {
             if (pendingSelection) {
                 const { cardElement, cardIndex } = pendingSelection;
+                const cardBack = cardElement.querySelector('.card-back');
+                const prize = prizePool[cardIndex] || { file: '', name: 'ไม่พบรางวัล' };
+                
+                loadBackPrizeImage(cardBack, prize);
                 playFlipSound();
                 cardElement.classList.add('flipped', 'disabled');
                 
@@ -433,24 +455,21 @@
         function updateStatusBar() {
             const statusEl = document.getElementById('statusBar');
             if (statusEl) {
-                statusEl.innerText = `อัปเดตล่าสุด (V3) | เปิดไปแล้ว ${openedCards.length} / ${TOTAL_CARDS} ป้าย`;
+                statusEl.innerText = `เปิดไปแล้ว ${openedCards.length} / ${TOTAL_CARDS} ป้าย`;
             }
         }
 
         function createBoard() {
             const container = document.getElementById('gridContainer');
-            container.innerHTML = '';
+            const fragment = document.createDocumentFragment();
 
             for (let i = 0; i < TOTAL_CARDS; i++) {
                 const frontNum = frontOrder[i];
                 const prize = prizePool[i] || { file: '', name: 'ไม่พบรางวัล' };
+                const isOpened = openedCards.includes(i);
 
                 const card = document.createElement('div');
-                card.className = 'card';
-
-                if (openedCards.includes(i)) {
-                    card.classList.add('flipped', 'disabled');
-                }
+                card.className = isOpened ? 'card flipped disabled' : 'card';
 
                 card.onclick = function() {
                     if (!card.classList.contains('flipped')) {
@@ -463,6 +482,7 @@
 
                 const cardFront = document.createElement('div');
                 cardFront.className = 'card-front';
+                cardFront.innerText = `${frontNum}`;
                 loadImageWithFallback('', frontNum, cardFront, `รูปที่ ${frontNum}`);
 
                 const cardBack = document.createElement('div');
@@ -473,23 +493,24 @@
                 label.innerText = prize.name;
                 cardBack.appendChild(label);
 
-                loadImageWithFallback('', prize.file, cardBack, prize.name, label);
+                // โหลดรูปด้านหลังเฉพาะป้ายที่เคยเปิดค้างไว้แล้วเท่านั้น
+                if (isOpened) {
+                    loadBackPrizeImage(cardBack, prize);
+                }
 
                 cardInner.appendChild(cardFront);
                 cardInner.appendChild(cardBack);
                 card.appendChild(cardInner);
-                container.appendChild(card);
+                fragment.appendChild(card);
             }
 
+            container.innerHTML = '';
+            container.appendChild(fragment);
             updateStatusBar();
         }
 
-        try {
-            initGame();
-            createBoard();
-        } catch (err) {
-            document.getElementById('statusBar').innerText = 'เกิดข้อผิดพลาด: ' + err.message;
-        }
+        initGame();
+        createBoard();
     </script>
 </body>
 </html>
