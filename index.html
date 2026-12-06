@@ -47,7 +47,7 @@
 
         .grid-container {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); /* ขยายความกว้างป้ายเล็กน้อยให้รับข้อความยาวได้ */
+            grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
             gap: 10px;
             max-width: 1400px;
             margin: 0 auto;
@@ -56,7 +56,7 @@
         .card {
             background-color: transparent;
             width: 100%;
-            height: 110px;
+            height: 112px;
             perspective: 1000px;
             cursor: pointer;
         }
@@ -275,6 +275,18 @@
         let openedCards = [];
         let pendingSelection = null;
 
+        function safeGetItem(key) {
+            try { return localStorage.getItem(key); } catch (e) { return null; }
+        }
+
+        function safeSetItem(key, value) {
+            try { localStorage.setItem(key, value); } catch (e) {}
+        }
+
+        function safeRemoveItem(key) {
+            try { localStorage.removeItem(key); } catch (e) {}
+        }
+
         function shuffleArray(array) {
             const arr = [...array];
             for (let i = arr.length - 1; i > 0; i--) {
@@ -297,28 +309,23 @@
             prizePool = shuffleArray(expandedPrizes);
             openedCards = [];
 
-            localStorage.setItem('frontOrder_113', JSON.stringify(frontOrder));
-            localStorage.setItem('prizePool_113', JSON.stringify(prizePool));
-            localStorage.setItem('openedCards_113', JSON.stringify(openedCards));
-            localStorage.setItem('prizeSignature_113', signature);
+            safeSetItem('frontOrder_113', JSON.stringify(frontOrder));
+            safeSetItem('prizePool_113', JSON.stringify(prizePool));
+            safeSetItem('openedCards_113', JSON.stringify(openedCards));
+            safeSetItem('prizeSignature_113', signature);
         }
 
         function initGame() {
-            const totalPrizes = PRIZE_LIST.reduce((sum, item) => sum + item.count, 0);
-            if (totalPrizes !== TOTAL_CARDS) {
-                console.warn(`จำนวนของรางวัลรวมได้ ${totalPrizes} ชิ้น (จาก ${TOTAL_CARDS} ป้าย)`);
-            }
-
             const currentPrizeSignature = JSON.stringify(PRIZE_LIST);
-            const savedPrizeSignature = localStorage.getItem('prizeSignature_113');
+            const savedPrizeSignature = safeGetItem('prizeSignature_113');
 
             try {
                 if (savedPrizeSignature !== currentPrizeSignature) {
                     generateFreshData(currentPrizeSignature);
                 } else {
-                    const savedFront = localStorage.getItem('frontOrder_113');
-                    const savedPrizes = localStorage.getItem('prizePool_113');
-                    const savedOpened = localStorage.getItem('openedCards_113');
+                    const savedFront = safeGetItem('frontOrder_113');
+                    const savedPrizes = safeGetItem('prizePool_113');
+                    const savedOpened = safeGetItem('openedCards_113');
 
                     if (savedFront && savedPrizes) {
                         frontOrder = JSON.parse(savedFront);
@@ -335,10 +342,10 @@
 
         function resetGame() {
             if (confirm('แน่ใจหรือไม่ว่าต้องการล้างข้อมูลเพื่อเริ่มสุ่มใหม่? (รูปและของรางวัลจะถูกสลับตำแหน่งใหม่ทั้งหมด)')) {
-                localStorage.removeItem('frontOrder_113');
-                localStorage.removeItem('prizePool_113');
-                localStorage.removeItem('openedCards_113');
-                localStorage.removeItem('prizeSignature_113');
+                safeRemoveItem('frontOrder_113');
+                safeRemoveItem('prizePool_113');
+                safeRemoveItem('openedCards_113');
+                safeRemoveItem('prizeSignature_113');
                 location.reload();
             }
         }
@@ -410,7 +417,7 @@
                 cardElement.classList.add('flipped', 'disabled');
                 
                 openedCards.push(cardIndex);
-                localStorage.setItem('openedCards_113', JSON.stringify(openedCards));
+                safeSetItem('openedCards_113', JSON.stringify(openedCards));
                 updateStatusBar();
                 
                 closeConfirmModal();
@@ -426,7 +433,7 @@
         function updateStatusBar() {
             const statusEl = document.getElementById('statusBar');
             if (statusEl) {
-                statusEl.innerText = `อัปเดตล่าสุด (V2) | เปิดไปแล้ว ${openedCards.length} / ${TOTAL_CARDS} ป้าย`;
+                statusEl.innerText = `อัปเดตล่าสุด (V3) | เปิดไปแล้ว ${openedCards.length} / ${TOTAL_CARDS} ป้าย`;
             }
         }
 
@@ -477,8 +484,12 @@
             updateStatusBar();
         }
 
-        initGame();
-        createBoard();
+        try {
+            initGame();
+            createBoard();
+        } catch (err) {
+            document.getElementById('statusBar').innerText = 'เกิดข้อผิดพลาด: ' + err.message;
+        }
     </script>
 </body>
 </html>
